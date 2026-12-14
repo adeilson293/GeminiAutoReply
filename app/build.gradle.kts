@@ -18,7 +18,11 @@ android {
     sourceSets {
         getByName("main") {
             manifest.srcFile("app/src/main/AndroidManifest.xml")
-            java.srcDirs("app/src/main/java")
+            java.srcDirs(
+                "app/src/main/java",
+                "app/src/main/java/com/exemplo/geminiwhatsapp/app/app/src/main/java",
+                "app/src/main/java/com/exemplo/geminiwhatsapp/app/app/src/main/java/com/exemplo/geminiwhatsapp/app/app/src/main/java"
+            )
             res.srcDirs("app/src/main/res", "app/src/main/app/src/main/res")
         }
     }
