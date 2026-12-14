@@ -15,6 +15,14 @@ android {
         versionName = "1.0"
     }
 
+    sourceSets {
+        getByName("main") {
+            manifest.srcFile("app/src/main/AndroidManifest.xml")
+            java.srcDirs("app/src/main/java")
+            res.srcDirs("app/src/main/res", "app/src/main/app/src/main/res")
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
