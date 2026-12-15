@@ -3,15 +3,19 @@ package com.exemplo.geminiwhatsapp
 import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.Typeface
 import android.os.Bundle
 import android.provider.Settings
+import android.text.InputType
 import android.text.TextUtils
+import android.view.Gravity
 import android.widget.Button
 import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import com.exemplo.geminiwhatsapp.R
 import com.google.android.material.switchmaterial.SwitchMaterial
 
 class MainActivity : AppCompatActivity() {
@@ -22,23 +26,95 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
 
         prefs = PrefsManager(this)
 
-        tvPermissionStatus = findViewById(R.id.tvPermissionStatus)
-        tvLastLog = findViewById(R.id.tvLastLog)
-        val btnOpenSettings = findViewById<Button>(R.id.btnOpenSettings)
-        val switchBotEnabled = findViewById<SwitchMaterial>(R.id.switchBotEnabled)
-        val switchIgnoreGroups = findViewById<SwitchMaterial>(R.id.switchIgnoreGroups)
-        val etApiKey = findViewById<EditText>(R.id.etApiKey)
-        val etSystemPrompt = findViewById<EditText>(R.id.etSystemPrompt)
-        val btnSave = findViewById<Button>(R.id.btnSave)
+        val pad = (16 * resources.displayMetrics.density).toInt()
+        val smallPad = (12 * resources.displayMetrics.density).toInt()
 
-        etApiKey.setText(prefs.apiKey)
-        etSystemPrompt.setText(prefs.systemPrompt)
-        switchBotEnabled.isChecked = prefs.isBotEnabled
-        switchIgnoreGroups.isChecked = prefs.ignoreGroups
+        val scrollView = ScrollView(this)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(pad, pad, pad, pad)
+        }
+
+        tvPermissionStatus = TextView(this).apply {
+            setPadding(smallPad, smallPad, smallPad, smallPad)
+            text = "Status: Verificando permissão..."
+            textSize = 15f
+            setTypeface(null, Typeface.BOLD)
+            setBackgroundColor(Color.parseColor("#EEEEEE"))
+        }
+        root.addView(tvPermissionStatus, marginBottom(12))
+
+        val btnOpenSettings = Button(this).apply {
+            text = "1. Liberar Acesso às Notificações"
+        }
+        root.addView(btnOpenSettings, marginBottom(16))
+
+        val switchBotEnabled = SwitchMaterial(this).apply {
+            text = "Ativar Resposta Automática"
+            textSize = 16f
+            setTypeface(null, Typeface.BOLD)
+            isChecked = prefs.isBotEnabled
+        }
+        root.addView(switchBotEnabled, marginBottom(8))
+
+        val switchIgnoreGroups = SwitchMaterial(this).apply {
+            text = "Ignorar mensagens de grupos"
+            isChecked = prefs.ignoreGroups
+        }
+        root.addView(switchIgnoreGroups, marginBottom(16))
+
+        val lblApiKey = TextView(this).apply {
+            text = "Chave da API (Google AI Studio):"
+            setTypeface(null, Typeface.BOLD)
+        }
+        root.addView(lblApiKey)
+
+        val etApiKey = EditText(this).apply {
+            hint = "AIzaSy..."
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            setText(prefs.apiKey)
+        }
+        root.addView(etApiKey, marginBottom(16))
+
+        val lblPrompt = TextView(this).apply {
+            text = "Instruções de Atendimento (Prompt):"
+            setTypeface(null, Typeface.BOLD)
+        }
+        root.addView(lblPrompt)
+
+        val etSystemPrompt = EditText(this).apply {
+            height = (150 * resources.displayMetrics.density).toInt()
+            gravity = Gravity.TOP or Gravity.START
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            hint = "Ex: Você é meu assistente no WhatsApp..."
+            setText(prefs.systemPrompt)
+        }
+        root.addView(etSystemPrompt, marginBottom(16))
+
+        val btnSave = Button(this).apply {
+            text = "Salvar Configurações"
+        }
+        root.addView(btnSave)
+
+        tvLastLog = TextView(this).apply {
+            setPadding(smallPad, smallPad, smallPad, smallPad)
+            setBackgroundColor(Color.parseColor("#F5F5F5"))
+            text = "Última atividade: Nenhuma mensagem respondida ainda."
+            textSize = 13f
+        }
+        val logParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply {
+            topMargin = (20 * resources.displayMetrics.density).toInt()
+        }
+        root.addView(tvLastLog, logParams)
+
+        scrollView.addView(root)
+        setContentView(scrollView)
 
         switchBotEnabled.setOnCheckedChangeListener { _, isChecked ->
             prefs.isBotEnabled = isChecked
@@ -56,6 +132,15 @@ class MainActivity : AppCompatActivity() {
             prefs.apiKey = etApiKey.text.toString()
             prefs.systemPrompt = etSystemPrompt.text.toString()
             Toast.makeText(this, "Configurações salvas!", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun marginBottom(dp: Int): LinearLayout.LayoutParams {
+        return LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply {
+            bottomMargin = (dp * resources.displayMetrics.density).toInt()
         }
     }
 
